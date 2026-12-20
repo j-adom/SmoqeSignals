@@ -34,6 +34,9 @@
 					<li><a href="/catering" class="text-cream-muted hover:text-white">Catering</a></li>
 					<li><a href="/blog" class="text-cream-muted hover:text-white">Blog</a></li>
 					<li><a href="/the-history" class="text-cream-muted hover:text-white">The History</a></li>
+					<li>
+						<a href="/pulled-pit" class="text-cream-muted hover:text-white">The Pulled Pit</a>
+					</li>
 					<li><a href="/contact-us" class="text-cream-muted hover:text-white">Contact Us</a></li>
 				</ul>
 			</div>

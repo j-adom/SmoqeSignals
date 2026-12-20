@@ -35,6 +35,7 @@
 		}
 		status = 'done';
 		email = '';
+		window.rybbit?.event?.('newsletter_signup', { source });
 		toast.show("You're on the list — see you at the smoke.");
 	}
 </script>
