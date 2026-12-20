@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Check, MapPin } from '@lucide/svelte';
+	import { page } from '$app/state';
 	import { BIZ } from '$lib/data/seed';
 	import NewsletterForm from '$lib/components/NewsletterForm.svelte';
 	import InstagramIcon from '$lib/components/icons/InstagramIcon.svelte';
@@ -41,6 +42,17 @@
 				]
 			: [])
 	];
+
+	// Links shared on social carry ?src=instagram (or facebook, qr, ...), so each
+	// signup records where it came from, e.g. "pulled-pit:instagram".
+	const signupSource = $derived.by(() => {
+		const raw = page.url.searchParams.get('src') ?? page.url.searchParams.get('utm_source') ?? '';
+		const src = raw
+			.toLowerCase()
+			.replace(/[^a-z0-9_-]/g, '')
+			.slice(0, 30);
+		return src ? `pulled-pit:${src}` : 'pulled-pit';
+	});
 
 	function trackInstagram(location: string) {
 		window.rybbit?.event?.('instagram_click', { location });
@@ -137,7 +149,11 @@
 			</ul>
 
 			<div class="mx-auto mt-9 max-w-md">
-				<NewsletterForm source="pulled-pit" buttonLabel="Save My Spot" buttonClass="btn-primary" />
+				<NewsletterForm
+					source={signupSource}
+					buttonLabel="Save My Spot"
+					buttonClass="btn-primary"
+				/>
 			</div>
 			<p class="text-cream-muted mt-4 text-sm">No spam. Just opening news and exclusive invites.</p>
 		</div>
