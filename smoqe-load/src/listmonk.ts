@@ -71,6 +71,7 @@ export type UnsubscribeOutcome = 'unsubscribed' | 'not-found';
 
 interface ListmonkSubscriber {
 	id?: number;
+	email?: string;
 	status?: string;
 	lists?: Array<{ id?: number; subscription_status?: string }>;
 }
@@ -99,10 +100,11 @@ function request(
 
 async function findSubscriber(
 	cfg: ListmonkConfig,
-	email: string,
+	by: { email: string } | { uuid: string },
 	fetchFn: typeof fetch
 ): Promise<ListmonkSubscriber | null> {
-	const query = encodeURIComponent(`subscribers.email='${email.replace(/'/g, "''")}'`);
+	const [column, value] = 'email' in by ? ['email', by.email] : ['uuid', by.uuid];
+	const query = encodeURIComponent(`subscribers.${column}='${value.replace(/'/g, "''")}'`);
 	const res = await request(cfg, `/api/subscribers?query=${query}`, {}, fetchFn);
 	if (!res.ok) throw new ListmonkError('subscriber lookup', res.status);
 	const body = (await res.json().catch(() => ({}))) as {
@@ -145,7 +147,7 @@ export async function subscribeToList(
 	if (created.status !== 409) throw new ListmonkError('subscribe', created.status);
 
 	// 409: the address already exists somewhere on this Listmonk instance.
-	const subscriber = await findSubscriber(cfg, email, fetchFn);
+	const subscriber = await findSubscriber(cfg, { email }, fetchFn);
 	if (!subscriber) throw new ListmonkError('subscriber lookup after conflict', 404);
 	if (subscriber.status === 'blocklisted') return 'skipped-blocklisted';
 
@@ -177,19 +179,47 @@ export async function unsubscribeFromList(
 	email: string,
 	fetchFn: typeof fetch = fetch
 ): Promise<UnsubscribeOutcome> {
-	const subscriber = await findSubscriber(cfg, email.trim().toLowerCase(), fetchFn);
+	const subscriber = await findSubscriber(cfg, { email: email.trim().toLowerCase() }, fetchFn);
 	if (!subscriber) return 'not-found';
+	await unsubscribeById(cfg, subscriber.id as number, fetchFn);
+	return 'unsubscribed';
+}
+
+async function unsubscribeById(cfg: ListmonkConfig, id: number, fetchFn: typeof fetch) {
 	const res = await request(
 		cfg,
 		'/api/subscribers/lists',
 		{
 			method: 'PUT',
-			body: { ids: [subscriber.id], action: 'unsubscribe', target_list_ids: [cfg.listId] }
+			body: { ids: [id], action: 'unsubscribe', target_list_ids: [cfg.listId] }
 		},
 		fetchFn
 	);
 	if (!res.ok) throw new ListmonkError('unsubscribe', res.status);
-	return 'unsubscribed';
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isSubscriberUUID(value: unknown): value is string {
+	return typeof value === 'string' && UUID_PATTERN.test(value);
+}
+
+/**
+ * Unsubscribes the person behind an unsubscribe link. The link carries the
+ * subscriber's Listmonk UUID ({{ .Subscriber.UUID }} in a template), which is
+ * random and so doubles as proof the link came from their own email.
+ * Returns their address so the Payload record can be updated to match.
+ */
+export async function unsubscribeByUUID(
+	cfg: ListmonkConfig,
+	uuid: string,
+	fetchFn: typeof fetch = fetch
+): Promise<{ outcome: 'unsubscribed'; email: string } | { outcome: 'not-found' }> {
+	if (!isSubscriberUUID(uuid)) return { outcome: 'not-found' };
+	const subscriber = await findSubscriber(cfg, { uuid: uuid.toLowerCase() }, fetchFn);
+	if (!subscriber?.email) return { outcome: 'not-found' };
+	await unsubscribeById(cfg, subscriber.id as number, fetchFn);
+	return { outcome: 'unsubscribed', email: subscriber.email.toLowerCase() };
 }
 
 /** Sends the welcome template. Returns false when no template is configured. */
@@ -227,12 +257,17 @@ interface Logger {
  * be repaired by re-running `pnpm sync:listmonk`.
  */
 export async function syncSubscriberChange(
-	change: Parameters<typeof syncAction>[0] & { email: string; source?: string | null },
+	change: Parameters<typeof syncAction>[0] & {
+		email: string;
+		source?: string | null;
+		/** True when Listmonk was the one that told us, so there is nothing to send back. */
+		alreadySynced?: boolean;
+	},
 	logger: Logger,
 	cfg: ListmonkConfig | null = listmonkConfig(),
 	fetchFn: typeof fetch = fetch
 ): Promise<void> {
-	if (!cfg || !change.email) return;
+	if (!cfg || !change.email || change.alreadySynced) return;
 	const action = syncAction(change);
 	try {
 		if (action === 'subscribe') {

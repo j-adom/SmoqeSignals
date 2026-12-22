@@ -50,7 +50,8 @@ const NewsletterSubscribers: CollectionConfig = {
 						operation,
 						status: subscriber.status,
 						previousStatus: (previousDoc as { status?: string } | undefined)?.status,
-						isSignup: context?.newsletterSignup === true
+						isSignup: context?.newsletterSignup === true,
+						alreadySynced: context?.listmonkSynced === true
 					},
 					req.payload.logger
 				);

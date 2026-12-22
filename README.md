@@ -78,8 +78,20 @@ Listmonk is what sends. Details:
   In the production container run `node_modules/.bin/tsx scripts/sync-listmonk.ts`.
 - `LISTMONK_WELCOME_TEMPLATE_ID` (optional) is a Listmonk *transactional*
   template sent once to each new form signup.
-- One-way: an unsubscribe made through a Listmonk email link is honored by
-  Listmonk but does not change the status shown in Payload.
+- **Unsubscribe link.** In the Listmonk campaign template, use this in place of
+  Listmonk's own `{{ UnsubscribeURL }}`:
+
+  ```html
+  <a href="https://smoqesignals.com/unsubscribe?id={{ .Subscriber.UUID }}">Unsubscribe</a>
+  ```
+
+  The storefront's `/unsubscribe` page asks the reader to confirm (mail scanners
+  open links on their own, so opening it changes nothing), then unsubscribes
+  them in Listmonk and marks the Payload record *Unsubscribed*. Do not mark this
+  link for click tracking.
+- An unsubscribe made any other way inside Listmonk (its own link, the inbox's
+  built-in Unsubscribe button, or the Listmonk admin) is honored by Listmonk but
+  does not change the status shown in Payload.
 
 **Email** — without SMTP creds, notification emails are logged to the console
 (`jsonTransport`). Add `SMTP_*` + `FROM_EMAIL` to send for real (e.g. Amazon SES).

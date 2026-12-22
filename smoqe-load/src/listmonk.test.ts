@@ -5,6 +5,7 @@ import {
 	subscribeToList,
 	syncAction,
 	syncSubscriberChange,
+	unsubscribeByUUID,
 	unsubscribeFromList,
 	type ListmonkConfig
 } from './listmonk';
@@ -179,6 +180,31 @@ describe('unsubscribeFromList', () => {
 	});
 });
 
+describe('unsubscribeByUUID', () => {
+	const uuid = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+
+	it('unsubscribes the person behind the link and returns their address', async () => {
+		const { fetchFn, calls } = fakeFetch([found({ id: 42, email: 'Fan@Example.com' }), { status: 200 }]);
+		expect(await unsubscribeByUUID(cfg, uuid, fetchFn)).toEqual({
+			outcome: 'unsubscribed',
+			email: 'fan@example.com'
+		});
+		expect(decodeURIComponent(calls[0].path)).toContain(`subscribers.uuid='${uuid}'`);
+		expect(calls[1].body).toEqual({ ids: [42], action: 'unsubscribe', target_list_ids: [7] });
+	});
+
+	it('rejects anything that is not a UUID without calling Listmonk', async () => {
+		const { fetchFn, calls } = fakeFetch([]);
+		expect(await unsubscribeByUUID(cfg, "x' OR '1'='1", fetchFn)).toEqual({ outcome: 'not-found' });
+		expect(calls).toHaveLength(0);
+	});
+
+	it('reports a link Listmonk does not recognize', async () => {
+		const { fetchFn } = fakeFetch([{ status: 200, json: { data: { results: [] } } }]);
+		expect(await unsubscribeByUUID(cfg, uuid, fetchFn)).toEqual({ outcome: 'not-found' });
+	});
+});
+
 describe('sendWelcome', () => {
 	it('does nothing without a template', async () => {
 		const { fetchFn, calls } = fakeFetch([]);
@@ -227,6 +253,23 @@ describe('syncSubscriberChange', () => {
 		const staff = fakeFetch([{ status: 200 }]);
 		await syncSubscriberChange({ email: 'a@b.co', operation: 'create' }, logger(), cfg, staff.fetchFn);
 		expect(staff.calls).toHaveLength(1);
+	});
+
+	it('sends nothing back when the change came from Listmonk', async () => {
+		const { fetchFn, calls } = fakeFetch([]);
+		await syncSubscriberChange(
+			{
+				email: 'a@b.co',
+				operation: 'update',
+				status: 'unsubscribed',
+				previousStatus: 'subscribed',
+				alreadySynced: true
+			},
+			logger(),
+			cfg,
+			fetchFn
+		);
+		expect(calls).toHaveLength(0);
 	});
 
 	it('logs and carries on when Listmonk is down', async () => {
