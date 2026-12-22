@@ -168,6 +168,14 @@
 				/>
 			</div>
 			<p class="text-cream-muted mt-4 text-sm">No spam. Just opening news and exclusive invites.</p>
+			<p class="mt-6">
+				<a
+					href="/blog"
+					class="text-ember inline-flex min-h-12 items-center gap-2 px-2 font-extrabold underline underline-offset-4"
+				>
+					Read the latest posts <ArrowRight size={18} />
+				</a>
+			</p>
 		</div>
 	</section>
 

@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Blog | Smoqe Signals BBQ</title>
+	<title>The Pulled Pit | Smoqe Signals BBQ</title>
 	<meta
 		name="description"
 		content="Recipes, pit tips, and stories from the Smoqe Signals BBQ truck and trail."
@@ -25,7 +25,7 @@
 			<div class="mb-3.5 flex items-center gap-3">
 				<Tristar lg /><span class="eyebrow text-flame">From the Pit</span>
 			</div>
-			<h1 class="display text-[clamp(2.5rem,7vw,4.75rem)]">SmoQe Signals</h1>
+			<h1 class="display text-[clamp(2.5rem,7vw,4.75rem)]">The Pulled Pit</h1>
 			<p class="text-ink-soft mt-4 mb-12 max-w-xl text-lg leading-relaxed">
 				Recipes, pit tips, and stories from the truck and the trail.
 			</p>

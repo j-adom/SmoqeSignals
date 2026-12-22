@@ -32,7 +32,6 @@
 					<li><a href="/shop" class="text-cream-muted hover:text-white">Shop Rubs</a></li>
 					<li><a href="/food-truck" class="text-cream-muted hover:text-white">Food Truck</a></li>
 					<li><a href="/catering" class="text-cream-muted hover:text-white">Catering</a></li>
-					<li><a href="/blog" class="text-cream-muted hover:text-white">Blog</a></li>
 					<li><a href="/the-history" class="text-cream-muted hover:text-white">The History</a></li>
 					<li>
 						<a href="/pulled-pit" class="text-cream-muted hover:text-white">The Pulled Pit</a>
