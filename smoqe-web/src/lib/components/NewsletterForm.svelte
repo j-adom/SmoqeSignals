@@ -59,6 +59,8 @@
 			required
 			bind:value={email}
 			placeholder="Enter your email address"
+			aria-label="Email address"
+			autocomplete="email"
 			class="field-input flex-1"
 			style:min-width={compact ? '0' : '220px'}
 			style:min-height={compact ? '46px' : '54px'}

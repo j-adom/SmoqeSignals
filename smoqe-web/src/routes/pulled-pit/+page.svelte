@@ -83,8 +83,8 @@
 				style="background:linear-gradient(180deg, rgba(12,9,6,.78), rgba(12,9,6,.9))"
 			></div>
 		</div>
-		<div class="container-tight relative max-w-4xl py-[72px] text-center sm:py-[96px]">
-			<p class="display text-[clamp(2.4rem,9.5vw,5.25rem)] leading-[1.02]">
+		<div class="container-tight relative max-w-4xl py-10 text-center">
+			<p class="display text-[clamp(2.4rem,9.5vw,4.25rem)] leading-[1.02]">
 				Nashville Bred,<br />Memphis Approved,<br />Tennessee Tradition
 			</p>
 			<h1
@@ -96,8 +96,20 @@
 				From the Pitmaster Behind SmoQe Signals BBQ Foodtruck
 			</p>
 			<p class="eyebrow text-cream-text mt-4">Coming Soon to North Nashville</p>
-			<div class="mt-9">
-				<a href="#opening-list" class="btn btn-primary">Join the Opening List</a>
+
+			<!-- Signup sits in the first screen so nobody has to scroll to find it. -->
+			<div class="mx-auto mt-7 max-w-md">
+				<h2 class="text-[17px] font-extrabold sm:text-lg">Join the Opening List</h2>
+				<div class="mt-3">
+					<NewsletterForm
+						source={signupSource}
+						buttonLabel="Save My Spot"
+						buttonClass="btn-primary max-sm:grow"
+					/>
+				</div>
+				<p class="text-cream-muted mt-3 text-sm">
+					No spam. Just opening news and exclusive invites.
+				</p>
 			</div>
 		</div>
 	</section>
@@ -152,7 +164,7 @@
 				<NewsletterForm
 					source={signupSource}
 					buttonLabel="Save My Spot"
-					buttonClass="btn-primary"
+					buttonClass="btn-primary max-sm:grow"
 				/>
 			</div>
 			<p class="text-cream-muted mt-4 text-sm">No spam. Just opening news and exclusive invites.</p>
