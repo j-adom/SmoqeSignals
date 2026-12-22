@@ -197,7 +197,11 @@ export async function getPostBySlug(
 
 /* ----------------------------- submissions ------------------------------ */
 
-async function postJSON(slug: string, body: object, fetchFn: Fetch): Promise<{ ok: boolean }> {
+async function postJSON(
+	slug: string,
+	body: object,
+	fetchFn: Fetch
+): Promise<{ ok: boolean; status?: number }> {
 	const storefrontKey = env.STOREFRONT_API_KEY?.trim();
 	if (!hasBackend() || !storefrontKey) return { ok: false };
 	const ctrl = new AbortController();
@@ -212,7 +216,7 @@ async function postJSON(slug: string, body: object, fetchFn: Fetch): Promise<{ o
 			signal: ctrl.signal,
 			body: JSON.stringify(body)
 		});
-		return { ok: res.ok };
+		return { ok: res.ok, status: res.status };
 	} catch (error) {
 		console.error(
 			JSON.stringify({
@@ -229,6 +233,19 @@ async function postJSON(slug: string, body: object, fetchFn: Fetch): Promise<{ o
 
 export function subscribeNewsletter(email: string, source: string, fetchFn: Fetch = fetch) {
 	return postJSON('newsletter', { email, source }, fetchFn);
+}
+
+/**
+ * Unsubscribes the person behind an email's unsubscribe link. `id` is the
+ * random subscriber ID the link carries.
+ */
+export async function unsubscribeNewsletter(
+	id: string,
+	fetchFn: Fetch = fetch
+): Promise<'done' | 'not-found' | 'failed'> {
+	const res = await postJSON('newsletter/unsubscribe', { id }, fetchFn);
+	if (res.ok) return 'done';
+	return res.status === 404 ? 'not-found' : 'failed';
 }
 
 export interface CateringPayload {

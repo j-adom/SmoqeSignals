@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { notifyNewsletter } from '../email/notify';
+import { syncSubscriberChange } from '../listmonk';
 import { admins, denyPublic, staffOrAdmins } from '../access';
 
 const NewsletterSubscribers: CollectionConfig = {
@@ -35,10 +36,25 @@ const NewsletterSubscribers: CollectionConfig = {
 	],
 	hooks: {
 		afterChange: [
-			async ({ doc, operation, req }) => {
+			async ({ doc, previousDoc, operation, req, context }) => {
+				const subscriber = doc as { email?: string; source?: string; status?: string };
 				if (operation === 'create') {
-					await notifyNewsletter(req.payload, String((doc as { email?: string }).email ?? ''));
+					await notifyNewsletter(req.payload, String(subscriber.email ?? ''));
 				}
+				// Mirror the change to the Listmonk list. Logs and carries on if
+				// Listmonk is down, so the signup itself never fails.
+				await syncSubscriberChange(
+					{
+						email: String(subscriber.email ?? ''),
+						source: subscriber.source,
+						operation,
+						status: subscriber.status,
+						previousStatus: (previousDoc as { status?: string } | undefined)?.status,
+						isSignup: context?.newsletterSignup === true,
+						alreadySynced: context?.listmonkSynced === true
+					},
+					req.payload.logger
+				);
 			}
 		]
 	}

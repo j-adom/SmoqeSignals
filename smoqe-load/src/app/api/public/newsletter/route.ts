@@ -9,6 +9,10 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+// Tells the collection hook this came from a signup form, so a person who
+// unsubscribed by email and signs up again is put back on the list.
+const SIGNUP = { newsletterSignup: true };
+
 export async function POST(request: Request) {
 	if (!isStorefrontRequest(request)) {
 		return Response.json({ ok: false, error: 'Unauthorized.' }, { status: 401 });
@@ -25,10 +29,11 @@ export async function POST(request: Request) {
 			await payload.update({
 				collection: 'newsletterSubscribers',
 				id: existing.docs[0].id,
-				data: { source: data.source, status: 'subscribed' }
+				data: { source: data.source, status: 'subscribed' },
+				context: SIGNUP
 			});
 		} else {
-			await payload.create({ collection: 'newsletterSubscribers', data });
+			await payload.create({ collection: 'newsletterSubscribers', data, context: SIGNUP });
 		}
 		return Response.json({ ok: true }, { status: existing.docs[0] ? 200 : 201 });
 	} catch (error) {

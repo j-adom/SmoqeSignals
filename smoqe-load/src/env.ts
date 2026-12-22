@@ -66,6 +66,21 @@ export function validateProductionEnv(env: NodeJS.ProcessEnv = process.env): voi
 		errors.push('Set R2_ENDPOINT or R2_ACCOUNT_ID for persistent production media.');
 	}
 
+	// The Listmonk sync is optional, but a half-filled set would switch it off
+	// without anyone noticing.
+	const listmonk = ['LISTMONK_URL', 'LISTMONK_USER', 'LISTMONK_PASS', 'LISTMONK_LIST_ID'];
+	if (listmonk.some((name) => env[name]?.trim())) {
+		for (const name of listmonk) requireValue(name);
+		const listmonkURL = env.LISTMONK_URL?.trim();
+		if (listmonkURL && !isSecureURL(listmonkURL)) {
+			errors.push('LISTMONK_URL must be an https:// URL in production.');
+		}
+		const listId = Number(env.LISTMONK_LIST_ID?.trim());
+		if (env.LISTMONK_LIST_ID?.trim() && !(Number.isInteger(listId) && listId > 0)) {
+			errors.push('LISTMONK_LIST_ID must be the numeric ID of the list.');
+		}
+	}
+
 	if (errors.length) {
 		throw new Error(`Invalid production environment:\n- ${errors.join('\n- ')}`);
 	}

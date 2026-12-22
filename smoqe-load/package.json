@@ -16,7 +16,8 @@
 		"generate:types": "payload generate:types",
 		"generate:importmap": "payload generate:importmap",
 		"payload": "payload",
-		"seed": "tsx scripts/seed.ts"
+		"seed": "tsx scripts/seed.ts",
+		"sync:listmonk": "tsx scripts/sync-listmonk.ts"
 	},
 	"dependencies": {
 		"@payloadcms/db-postgres": "3.91.0",
