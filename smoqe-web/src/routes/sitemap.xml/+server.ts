@@ -7,6 +7,7 @@ const STATIC_PATHS = [
 	'/food-truck',
 	'/catering',
 	'/the-history',
+	'/pulled-pit',
 	'/blog',
 	'/contact-us',
 	'/privacy-policy',

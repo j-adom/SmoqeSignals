@@ -4,12 +4,14 @@
 	import { cart } from '$lib/stores/cart.svelte';
 	import Logo from './Logo.svelte';
 
-	const links = [
+	// The Pulled Pit is the newsletter and the blog under one name. Its link is
+	// styled to stand out, and stays lit on the posts under /blog too.
+	const links: { href: string; label: string; featured?: boolean }[] = [
 		{ href: '/', label: 'Home' },
 		{ href: '/shop', label: 'Shop' },
 		{ href: '/food-truck', label: 'Food Truck' },
 		{ href: '/catering', label: 'Catering' },
-		{ href: '/blog', label: 'Blog' },
+		{ href: '/pulled-pit', label: 'The Pulled Pit', featured: true },
 		{ href: '/the-history', label: 'The History' },
 		{ href: '/contact-us', label: 'Contact Us' }
 	];
@@ -18,7 +20,9 @@
 
 	function isActive(href: string): boolean {
 		const path = page.url.pathname;
-		return href === '/' ? path === '/' : path.startsWith(href);
+		if (href === '/') return path === '/';
+		if (href === '/pulled-pit' && path.startsWith('/blog')) return true;
+		return path.startsWith(href);
 	}
 </script>
 
@@ -26,7 +30,7 @@
 	<div class="container-wide flex h-[74px] items-center justify-between">
 		<a
 			href="/"
-			class="flex items-center"
+			class="flex shrink-0 items-center"
 			aria-label="Smoqe Signals BBQ home"
 			onclick={() => (mobileOpen = false)}
 		>
@@ -35,19 +39,33 @@
 
 		<nav class="hidden items-center gap-1 md:flex">
 			{#each links as l (l.href)}
-				<a
-					href={l.href}
-					class={`hover:text-flame rounded px-3.5 py-2 text-[14.5px] font-bold transition-colors ${
-						isActive(l.href) ? 'text-flame' : 'text-char'
-					}`}
-				>
-					{l.label}
-				</a>
+				{#if l.featured}
+					<a
+						href={l.href}
+						aria-current={isActive(l.href) ? 'page' : undefined}
+						class={`bg-smoke-900 text-ember mx-1 rounded-full px-3 py-2 text-[13.5px] font-extrabold whitespace-nowrap transition-colors hover:text-white lg:mx-1.5 lg:px-4 lg:text-[14.5px] ${
+							isActive(l.href) ? 'ring-ember ring-2' : ''
+						}`}
+					>
+						{l.label}
+					</a>
+				{:else}
+					<a
+						href={l.href}
+						class={`hover:text-flame rounded px-2 py-2 text-[13.5px] font-bold whitespace-nowrap transition-colors lg:px-3.5 lg:text-[14.5px] ${
+							isActive(l.href) ? 'text-flame' : 'text-char'
+						}`}
+					>
+						{l.label}
+					</a>
+				{/if}
 			{/each}
 		</nav>
 
 		<div class="flex items-center gap-2.5">
-			<a href="/food-truck" class="btn btn-primary btn-sm hidden md:inline-flex">Book the Truck</a>
+			<a href="/food-truck" class="btn btn-primary btn-sm hidden whitespace-nowrap lg:inline-flex"
+				>Book the Truck</a
+			>
 			<button
 				class="border-paper-line text-ink hover:border-flame hover:text-flame relative grid h-11 w-11 place-items-center rounded border bg-white transition-colors"
 				onclick={() => (cart.open = true)}
@@ -92,7 +110,9 @@
 	{#each links as l (l.href)}
 		<a
 			href={l.href}
-			class="display border-paper-line text-ink border-b py-4 text-3xl"
+			class={`display border-paper-line border-b py-4 text-3xl ${
+				l.featured ? 'bg-smoke-900 text-ember -mx-6 px-6' : 'text-ink'
+			}`}
 			onclick={() => (mobileOpen = false)}
 		>
 			{l.label}
