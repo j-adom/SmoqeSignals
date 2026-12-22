@@ -2,8 +2,14 @@
 	import { ArrowRight, Check, MapPin } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { BIZ } from '$lib/data/seed';
+	import type { PageData } from './$types';
+	import BlogCard from '$lib/components/BlogCard.svelte';
 	import NewsletterForm from '$lib/components/NewsletterForm.svelte';
 	import InstagramIcon from '$lib/components/icons/InstagramIcon.svelte';
+
+	let { data }: { data: PageData } = $props();
+	// The landing page shows the newest posts; the full list lives at /blog.
+	const latestPosts = $derived(data.posts.slice(0, 6));
 
 	const INSTAGRAM_URL = 'https://instagram.com/thepulledpit';
 	const INSTAGRAM_HANDLE = '@thepulledpit';
@@ -83,16 +89,16 @@
 				style="background:linear-gradient(180deg, rgba(12,9,6,.78), rgba(12,9,6,.9))"
 			></div>
 		</div>
-		<div class="container-tight relative max-w-4xl py-10 text-center">
-			<p class="display text-[clamp(2.4rem,9.5vw,4.25rem)] leading-[1.02]">
+		<div class="container-tight relative max-w-4xl pt-7 pb-10 text-center">
+			<p class="display text-[clamp(2.4rem,9.5vw,3.8rem)] leading-[1.02]">
 				Nashville Bred,<br />Memphis Approved,<br />Tennessee Tradition
 			</p>
 			<h1
-				class="display text-ember border-ember mt-6 inline-block border-t-[3px] pt-5 text-[clamp(1.9rem,7vw,3.5rem)] tracking-[0.04em]"
+				class="display text-ember border-ember mt-4 inline-block border-t-[3px] pt-5 text-[clamp(1.9rem,7vw,3.5rem)] tracking-[0.04em]"
 			>
 				The Pulled Pit
 			</h1>
-			<p class="mx-auto mt-5 max-w-xl text-lg text-white sm:text-xl">
+			<p class="mx-auto mt-4 max-w-xl text-lg text-white sm:text-xl">
 				From the Pitmaster Behind SmoQe Signals BBQ Foodtruck
 			</p>
 			<p class="eyebrow text-cream-text mt-4">Coming Soon to North Nashville</p>
@@ -100,6 +106,9 @@
 			<!-- Signup sits in the first screen so nobody has to scroll to find it. -->
 			<div class="mx-auto mt-7 max-w-md">
 				<h2 class="text-[17px] font-extrabold sm:text-lg">Join the Opening List</h2>
+				<p class="text-cream-text mt-1.5 text-[15px]">
+					Recipes, pit tips, and stories from the truck and the trail, in your inbox.
+				</p>
 				<div class="mt-3">
 					<NewsletterForm
 						source={signupSource}
@@ -113,6 +122,30 @@
 			</div>
 		</div>
 	</section>
+
+	<!-- Latest posts -->
+	{#if latestPosts.length}
+		<section class="bg-paper border-paper-line border-b py-14">
+			<div class="container-wide">
+				<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+					<h2 class="display text-ink text-[clamp(1.75rem,4.5vw,2.6rem)]">Latest Posts</h2>
+					{#if data.posts.length > latestPosts.length}
+						<a
+							href="/blog"
+							class="text-flame inline-flex min-h-12 items-center gap-2 font-extrabold"
+						>
+							See all posts <ArrowRight size={18} />
+						</a>
+					{/if}
+				</div>
+				<div class="grid gap-6 md:grid-cols-3">
+					{#each latestPosts as post (post.id)}
+						<BlogCard {post} />
+					{/each}
+				</div>
+			</div>
+		</section>
+	{/if}
 
 	<!-- Catering -->
 	<section class="bg-paper py-16">
@@ -168,14 +201,6 @@
 				/>
 			</div>
 			<p class="text-cream-muted mt-4 text-sm">No spam. Just opening news and exclusive invites.</p>
-			<p class="mt-6">
-				<a
-					href="/blog"
-					class="text-ember inline-flex min-h-12 items-center gap-2 px-2 font-extrabold underline underline-offset-4"
-				>
-					Read the latest posts <ArrowRight size={18} />
-				</a>
-			</p>
 		</div>
 	</section>
 
