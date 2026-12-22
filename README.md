@@ -63,6 +63,24 @@ Shipping is flat-rate (`FLAT_SHIPPING_RATE` cents), free at/above
 **Images** — local disk in dev. Set the `R2_*` vars to push uploads to
 Cloudflare R2 in production (S3-compatible).
 
+**Newsletter list (Listmonk)** — optional. With `LISTMONK_URL`, `LISTMONK_USER`,
+`LISTMONK_PASS` and `LISTMONK_LIST_ID` set, every signup saved to
+`newsletterSubscribers` is also added to that Listmonk list, already confirmed
+and tagged with its `source`. Setting a subscriber to *Unsubscribed* in the admin
+unsubscribes them from the list. Payload stays the record of who signed up;
+Listmonk is what sends. Details:
+
+- A Listmonk outage never fails a signup. The error is logged and
+  `pnpm sync:listmonk` repairs the gap.
+- `pnpm sync:listmonk` copies everyone already in Payload to the list
+  (`--dry-run` to count first). It is safe to re-run, sends no welcome emails,
+  and never re-adds someone who unsubscribed or was blocklisted in Listmonk.
+  In the production container run `node_modules/.bin/tsx scripts/sync-listmonk.ts`.
+- `LISTMONK_WELCOME_TEMPLATE_ID` (optional) is a Listmonk *transactional*
+  template sent once to each new form signup.
+- One-way: an unsubscribe made through a Listmonk email link is honored by
+  Listmonk but does not change the status shown in Payload.
+
 **Email** — without SMTP creds, notification emails are logged to the console
 (`jsonTransport`). Add `SMTP_*` + `FROM_EMAIL` to send for real (e.g. Amazon SES).
 

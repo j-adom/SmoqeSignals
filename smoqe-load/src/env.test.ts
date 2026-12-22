@@ -32,4 +32,20 @@ describe('validateProductionEnv', () => {
 			validateProductionEnv({ ...validEnv, FRONTEND_URL: 'http://example.com', STOREFRONT_API_KEY: validEnv.PAYLOAD_SECRET })
 		).toThrow(/different secrets|https:\/\//);
 	});
+
+	it('accepts a complete Listmonk setup and rejects a partial one', () => {
+		const listmonk = {
+			LISTMONK_URL: 'https://lists.example.com',
+			LISTMONK_USER: 'api',
+			LISTMONK_PASS: 'token',
+			LISTMONK_LIST_ID: '7'
+		};
+		expect(() => validateProductionEnv({ ...validEnv, ...listmonk })).not.toThrow();
+		expect(() => validateProductionEnv({ ...validEnv, ...listmonk, LISTMONK_PASS: '' })).toThrow(
+			/LISTMONK_PASS/
+		);
+		expect(() =>
+			validateProductionEnv({ ...validEnv, ...listmonk, LISTMONK_LIST_ID: 'pulled-pit' })
+		).toThrow(/numeric ID/);
+	});
 });
