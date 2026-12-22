@@ -103,7 +103,9 @@ SKIP_ENV_VALIDATION=1 corepack pnpm build
 corepack pnpm start
 ```
 
-Put it behind Nginx/Caddy with TLS at e.g. `payload.smoqesignals.com`. Set all
+Put it behind Nginx/Caddy with TLS. Production runs at `admin.smoqesignals.com`,
+and the admin UI is at `https://admin.smoqesignals.com/admin` (the bare domain
+has no page and returns a 404). Set all
 production env vars from `smoqe-load/.env.example`, including distinct
 `PAYLOAD_SECRET` and `STOREFRONT_API_KEY` values of at least 32 characters,
 Postgres, Stripe, SMTP, HTTPS origins, and R2. Register the Stripe webhook.
@@ -120,7 +122,7 @@ image that needs it (e.g. `2026-10-20-payload-3.91-columns.sql` for Payload 3.91
 
 - Build command: `pnpm build`
 - Output directory: `.svelte-kit/cloudflare`
-- Environment variables: `PAYLOAD_API_URL=https://payload.smoqesignals.com`,
+- Environment variables: `PAYLOAD_API_URL=https://admin.smoqesignals.com`,
   `PUBLIC_SITE_URL=https://smoqesignals.com`, and the shared
   `STOREFRONT_API_KEY`
 
